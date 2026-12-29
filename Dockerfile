@@ -29,6 +29,8 @@ COPY . .
 
 # Publish ONLY PickleHub.App (contains all 12 modules)
 RUN dotnet publish PickleHub.App/PickleHub.App.csproj -c Release -o /app /p:UseAppHost=false /p:ErrorOnDuplicatePublishOutputFiles=false
+# 13 file appsettings.json trùng tên: luôn lấy bản của PickleHub.App
+RUN cp PickleHub.App/appsettings.json /app/appsettings.json
 
 # ==============================================================================
 # 2. RUNTIME STAGE: ULTRA LEAN SINGLE PROCESS HOST (< 160MB RAM)
@@ -40,7 +42,6 @@ WORKDIR /app
 ENV DOTNET_gcServer=0
 ENV DOTNET_TieredPGO=0
 ENV DOTNET_GCTrimCommit=1
-ENV DOTNET_GCHeapHardLimit=80000000
 ENV DOTNET_EnableWriteXorExecute=0
 ENV DOTNET_ThreadPool_UnfairSemaphore=1
 

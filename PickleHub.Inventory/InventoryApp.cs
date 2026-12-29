@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using PickleHub.Inventory.Extensions;
 using PickleHub.Common.Middleware;
 
@@ -5,7 +6,7 @@ namespace PickleHub.Inventory;
 
 public static class InventoryApp
 {
-    public static Task<WebApplication> BuildAsync(string[] args, int port = 5005)
+    public static async Task<WebApplication> BuildAsync(string[] args, int port = 5005)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
@@ -42,6 +43,13 @@ public static class InventoryApp
 
         var app = builder.Build();
 
+        // Tự áp dụng migration khi khởi động (DB mới sẽ có đủ bảng)
+        using (var scope = app.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<PickleHub.Inventory.Infrastructure.Persistence.InventoryDbContext>()
+                .Database.MigrateAsync();
+        }
+
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();
@@ -54,6 +62,6 @@ public static class InventoryApp
         app.UseAuthorization();
         app.MapControllers();
 
-        return Task.FromResult(app);
+        return app;
     }
 }

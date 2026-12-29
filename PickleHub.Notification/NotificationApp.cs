@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using PickleHub.Notification.Extensions;
 using PickleHub.Notification.Infrastructure.Hubs;
 
@@ -5,7 +6,7 @@ namespace PickleHub.Notification;
 
 public static class NotificationApp
 {
-    public static Task<WebApplication> BuildAsync(string[] args, int port = 5009)
+    public static async Task<WebApplication> BuildAsync(string[] args, int port = 5009)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
@@ -20,6 +21,13 @@ public static class NotificationApp
             .AddControllers();
 
         var app = builder.Build();
+
+        // Tự áp dụng migration khi khởi động (DB mới sẽ có đủ bảng)
+        using (var scope = app.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<PickleHub.Notification.Infrastructure.Persistence.NotificationDbContext>()
+                .Database.MigrateAsync();
+        }
 
         if (app.Environment.IsDevelopment())
         {
@@ -36,6 +44,6 @@ public static class NotificationApp
         app.MapControllers();
         app.MapHub<NotificationHub>("/hubs/notifications");
 
-        return Task.FromResult(app);
+        return app;
     }
 }
