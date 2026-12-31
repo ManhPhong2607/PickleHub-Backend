@@ -27,7 +27,7 @@ public class HandleWebhookCommandHandler(
             var payment = await db.Payments.FirstOrDefaultAsync(p => p.OrderCode == verifiedData.OrderCode, ct);
             if (payment is null)
             {
-                throw new KeyNotFoundException("Không tìm thấy giao dịch");
+                return true; // chữ ký hợp lệ nhưng không phải giao dịch của hệ thống: bỏ qua
             }
 
             if (payment.Status != PaymentStatus.Unpaid)
